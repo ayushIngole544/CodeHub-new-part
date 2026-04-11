@@ -36,6 +36,7 @@ export const login = async (
 ): Promise<void> => {
   try {
     // ✅ Zod validation
+    console.log("BODY:", req.body);
     const data = loginSchema.parse(req.body);
 
     const result = await authService.login(
