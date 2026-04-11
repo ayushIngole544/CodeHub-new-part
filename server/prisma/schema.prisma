@@ -7,14 +7,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+//
 // 🔐 Role Model
+//
 model Role {
   id    String @id @default(uuid())
   name  String @unique
   users User[]
 }
 
+//
 // 👤 User Model
+//
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
@@ -30,7 +34,9 @@ model User {
   assignedTo  AssignmentStudent[]
 }
 
+//
 // 🧩 Problem Model
+//
 model Problem {
   id          String   @id @default(uuid())
   title       String
@@ -43,9 +49,26 @@ model Problem {
   creator     User                @relation("CreatedProblems", fields: [createdBy], references: [id])
   submissions Submission[]
   assignments AssignmentProblem[]
+  testCases   TestCase[]          // ✅ NEW (IMPORTANT)
 }
 
+//
+// 🧪 Test Case Model (NEW)
+//
+model TestCase {
+  id             String  @id @default(uuid())
+  problemId      String
+  input          String
+  expectedOutput String
+  isHidden       Boolean @default(false)
+
+  // Relation
+  problem Problem @relation(fields: [problemId], references: [id])
+}
+
+//
 // 📚 Assignment Model
+//
 model Assignment {
   id        String   @id @default(uuid())
   title     String
@@ -59,7 +82,9 @@ model Assignment {
   students AssignmentStudent[]
 }
 
+//
 // 🔗 Assignment ↔ Problem (JOIN TABLE)
+//
 model AssignmentProblem {
   id           String @id @default(uuid())
   assignmentId String
@@ -71,7 +96,9 @@ model AssignmentProblem {
   @@unique([assignmentId, problemId])
 }
 
-// 🧪 Submission Model (IMPROVED)
+//
+// 🧪 Submission Model (UPGRADED)
+//
 model Submission {
   id        String   @id @default(uuid())
   userId    String
@@ -86,7 +113,9 @@ model Submission {
   problem Problem @relation(fields: [problemId], references: [id])
 }
 
+//
 // 👨‍🎓 Assignment ↔ Student (JOIN TABLE)
+//
 model AssignmentStudent {
   id           String   @id @default(uuid())
   assignmentId String
@@ -101,12 +130,16 @@ model AssignmentStudent {
   @@unique([assignmentId, studentId])
 }
 
-// 🔥 ENUMS (IMPORTANT UPGRADE)
+//
+// 🔥 ENUMS (UPGRADED)
+//
 
 enum SubmissionStatus {
   PENDING
   ACCEPTED
-  WRONG
+  WRONG_ANSWER
+  RUNTIME_ERROR
+  TIME_LIMIT_EXCEEDED
 }
 
 enum AssignmentStatus {
